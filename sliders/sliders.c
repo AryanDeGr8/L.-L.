@@ -1,5 +1,9 @@
 #include "sliders.h"
 
+u64 bishop_attack_table[32768];
+
+u64 rook_attack_table[262144];
+
 int bishop_relevant_bits[] = {
     6,
     5,
@@ -777,4 +781,72 @@ u64 generate_bishop_magic(Square square)
     }
 
     printf("Magic generation failed for bishop!");
+}
+
+void initialise_bishop_attacks(u64 table[])
+{
+    const int offset = 512;
+    for (Square square = h1; square < NO_SQUARE; square++)
+    {
+        int relevant_bits = bishop_relevant_bits[square];
+        u64 occupancies[1 << relevant_bits];
+        u64 attack_table[1 << relevant_bits];
+
+        for (int i = 0; i < (1 << relevant_bits); i++)
+        {
+            occupancies[i] = generate_bishop_relevant_occupancies(square, i);
+            attack_table[i] = generate_bishop_attacks(square, occupancies[i]);
+        }
+
+        for (int i = 0; i < (1 << relevant_bits); i++)
+        {
+            int magic_index = ((occupancies[i] * bishop_magics_array[square]) >> (64 - bishop_relevant_bits[square]));
+            table[magic_index + (square * offset)] = attack_table[i];
+        }
+    }
+}
+
+void initialise_rook_attacks(u64 table[])
+{
+    const int offset = 4096;
+
+    for (Square square = h1; square < NO_SQUARE; square++)
+    {
+        int relevant_bits = rook_relevant_bits[square];
+        u64 occupancies[1 << relevant_bits];
+        u64 attack_table[1 << relevant_bits];
+
+        for (int i = 0; i < (1 << relevant_bits); i++)
+        {
+            occupancies[i] = generate_rook_relevant_occupancies(square, i);
+            attack_table[i] = generate_rook_attacks(square, occupancies[i]);
+        }
+
+        for (int i = 0; i < (1 << relevant_bits); i++)
+        {
+            int magic_index = ((occupancies[i] * rook_magics_array[square]) >> (64 - rook_relevant_bits[square]));
+            table[magic_index + (square * offset)] = attack_table[i];
+        }
+    }
+}
+
+void initialise_slider_attacks()
+{
+    initialise_bishop_attacks(bishop_attack_table);
+    initialise_rook_attacks(rook_attack_table);
+}
+
+u64 get_bishop_attacks(Square square, u64 occupancy)
+{
+    return bishop_attack_table[(((occupancy & bishop_masks_array[square]) * bishop_magics_array[square]) >> (64 - bishop_relevant_bits[square])) + (square * 512)];
+}
+
+u64 get_rook_attacks(Square square, u64 occupancy)
+{
+    return rook_attack_table[(((occupancy & rook_masks_array[square]) * rook_magics_array[square]) >> (64 - rook_relevant_bits[square])) + (square * 4096)];
+}
+
+u64 get_queen_attacks(Square square, u64 occupancy)
+{
+    return get_bishop_attacks(square, occupancy) | get_rook_attacks(square, occupancy);
 }

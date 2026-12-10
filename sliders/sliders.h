@@ -10,20 +10,14 @@
 
 #include <stdio.h>
 
-u64 generate_rook_masks(Square square);
+void initialise_slider_attacks();
 
-u64 generate_bishop_masks(Square square);
+u64 generate_random_u64_number();
 
-u64 generate_rook_relevant_occupancies(Square square, int index);
+u64 get_bishop_attacks(Square square, u64 occupancy);
 
-u64 generate_bishop_relevant_occupancies(Square square, int index);
+u64 get_rook_attacks(Square square, u64 occupancy);
 
-u64 generate_rook_attacks(Square square, u64 occupancy);
-
-u64 generate_bishop_attacks(Square square, u64 occupancy);
-
-u64 generate_bishop_magic(Square square);
-
-u64 generate_rook_magic(Square square);
+u64 get_queen_attacks(Square square, u64 occupancy);
 
 #endif
