@@ -1,10 +1,9 @@
 #include "bitboard.h"
-#include <stdio.h>
 
-void print_bitboard(U64 bitboard)
+void print_bitboard(u64 bitboard)
 {
     printf("\n");
-    U64 mask = 0b1000000000000000000000000000000000000000000000000000000000000000ULL;
+    u64 mask = 0b1000000000000000000000000000000000000000000000000000000000000000ULL;
     for (int rank = 0; rank < 8; rank++)
     {
 
@@ -32,4 +31,16 @@ void print_bitboard(U64 bitboard)
         printf("%c ", 'a' + i);
     }
     printf("\n");
+}
+
+int count_bits(u64 bitboard)
+{
+    int count = 0;
+    while (bitboard)
+    {
+        bitboard &= (bitboard - 1);
+        count++;
+    }
+
+    return count;
 }

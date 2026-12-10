@@ -1,7 +1,7 @@
 NAME := ll
 
 
-CFILES := $(wildcard *.c)
+CFILES := main.c bitboard/bitboard.c uci/uci.c sliders/sliders.c nonsliders/nonsliders.c fen/fen.c 
 CFLAGS := -Ofast
 
 all:
