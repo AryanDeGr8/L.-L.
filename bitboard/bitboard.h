@@ -126,6 +126,15 @@ typedef enum
     r,
     q,
     k,
+    NO_PIECE,
 } Piece;
+
+typedef enum
+{
+    WHITE_KINGSIDE = 8,
+    WHITE_QUEENSIDE = 4,
+    BLACK_KINGSIDE = 2,
+    BLACK_QUEENSIDE = 1,
+} CastlingMask;
 
 #endif

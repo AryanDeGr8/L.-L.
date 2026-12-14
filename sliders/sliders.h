@@ -12,7 +12,7 @@
 
 void initialise_slider_attacks();
 
-u64 generate_random_u64_number();
+// u64 generate_random_u64_number();
 
 u64 get_bishop_attacks(Square square, u64 occupancy);
 
