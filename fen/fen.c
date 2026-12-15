@@ -15,195 +15,6 @@ int ascii_to_pieces[] = {
     ['k'] = k,
 };
 
-void read_fen(Board *board, char *fen)
-{
-    // reset any board state
-    memset(board, 0, sizeof(Board));
-
-    char *head = fen;
-
-    // FENs start with the top leftmost square which is a8
-    Square square = a8;
-
-    while ((*head != ' '))
-    {
-        if (*head == '/')
-        {
-            head++;
-            continue;
-        }
-
-        if (*head <= '8' && *head >= '1')
-        {
-            for (int i = 0; i < ((*head) - ('8' - 8)); i++)
-            {
-                board->squares_array[square] = NO_PIECE;
-                square--;
-            }
-            // square -= ((*head) - ('8' - 8));
-            head++;
-        }
-        else
-        {
-
-            u64 bitmask = set_bit(EMPTY_BITBOARD, square);
-
-            board->squares_array[square] = ascii_to_pieces[(int)*head];
-
-            board->piece_bitboards[ascii_to_pieces[(int)*head]] |= bitmask;
-            board->side_bitboards[ascii_to_pieces[(int)*head]] |= bitmask;
-
-            square--;
-            head++;
-        }
-    }
-
-    printf("\n\n%c\n\n", *head);
-    // while ((*head == ' '))
-    // {
-    //     head++;
-    // }
-
-    head++;
-
-    printf("\n\n%c\n\n", *head);
-
-    switch (*head)
-    {
-    case 'w':
-        board->side_to_move = WHITE;
-
-        break;
-
-    case 'b':
-        board->side_to_move = BLACK;
-
-        break;
-    }
-
-    // board->side_to_move = (*head == 'b') ? BLACK : WHITE;
-
-    // if (*head == 'w')
-    // {
-    //     board->side_to_move = WHITE;
-    // }
-    // else if (*head == 'b')
-    // {
-    //     board->side_to_move = BLACK;
-    // }
-
-    printf("\n\n%c\n\n", *head);
-
-    // while ((*head == ' '))
-    // {
-    //     head++;
-    // }
-    head += 2;
-
-    printf("\n\n%c\n\n", *head);
-
-    while ((*head != ' '))
-    {
-        switch (*head)
-        {
-        case 'K':
-            board->castlilng_rights |= WHITE_KINGSIDE;
-            break;
-        case 'Q':
-            board->castlilng_rights |= WHITE_QUEENSIDE;
-
-            break;
-        case 'k':
-            board->castlilng_rights |= BLACK_KINGSIDE;
-
-            break;
-        case 'q':
-            board->castlilng_rights |= BLACK_QUEENSIDE;
-
-            break;
-        }
-
-        head++;
-    }
-
-    printf("\n\n%c\n\n", *head);
-
-    // while ((*head == ' '))
-    // {
-    //     head++;
-    // }
-    head++;
-
-    printf("\n\n%c\n\n", *head);
-
-    while ((*head != ' '))
-    {
-        if (*head == '-')
-        {
-            board->enpassant_square = NO_SQUARE;
-            head++;
-        }
-        else
-        {
-            board->enpassant_square = (7 - *head + 'a') + 8 * (*(head + 1) - '1');
-            head += 2;
-        }
-    }
-
-    printf("\n\n%c\n\n", *head);
-
-    // while ((*head == ' '))
-    // {
-    //     head++;
-    // }
-    head++;
-
-    printf("\n\n%c\n\n", *head);
-
-    int halfmove_clock = 0;
-    while ((*head != ' '))
-    {
-        halfmove_clock = halfmove_clock * 10 + (*head - '0');
-        head++;
-    }
-    board->halfmove_clock = halfmove_clock;
-
-    printf("\n\n%c\n\n", *head);
-
-    // while ((*head == ' '))
-    // {
-    //     head++;
-    // }
-    head++;
-
-    printf("\n\n%c\n\n", *head);
-
-    int fullmove_counter = 0;
-    while ((*head != ' '))
-    {
-        fullmove_counter = fullmove_counter * 10 + (*head - '0');
-        head++;
-    }
-    board->fullmove_counter = fullmove_counter;
-
-    printf("\n\n%c\n\n", *head);
-}
-
-void read_fen_strtok(Board *board, char *fen)
-{
-
-    const char delim[] = " ";
-
-    char *token = strtok(fen, delim);
-
-    while (token != NULL)
-    {
-        printf("%s\n", token);
-
-        token = strtok(NULL, delim);
-    }
-}
-
 void set_board_pieces(Board *board, char *piece_str)
 {
     Square square = a8;
@@ -312,4 +123,44 @@ void set_board_fullmove_counter(Board *board, char *fullmove_counter_str)
         fullmove_counter_str++;
     }
     board->fullmove_counter = fullmove_counter;
+}
+
+void read_fen(Board *board, char fen[])
+{
+    memset(board, 0, sizeof(Board));
+
+    const char delim[] = " ";
+
+    char *token = strtok(fen, delim);
+
+    int count = 0;
+
+    while (token != NULL)
+    {
+        switch (count)
+        {
+        case 0:
+            set_board_pieces(board, token);
+            break;
+        case 1:
+            set_board_side(board, token);
+            break;
+        case 2:
+            set_board_castling_rights(board, token);
+            break;
+        case 3:
+            set_board_enpassant_square(board, token);
+            break;
+        case 4:
+            set_board_halfmove_clock(board, token);
+            break;
+        case 5:
+            set_board_fullmove_counter(board, token);
+            break;
+        }
+
+        token = strtok(NULL, delim);
+
+        count++;
+    }
 }
