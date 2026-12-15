@@ -11,11 +11,11 @@ typedef struct
     Piece squares_array[64];
     u64 piece_bitboards[12];
     u64 side_bitboards[3];
-    Side side_to_move;
     int castlilng_rights;
     Square enpassant_square;
     int halfmove_clock;
     int fullmove_counter;
+    Side side_to_move;
 } Board;
 
 void print_board(const Board *const board);

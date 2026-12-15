@@ -3,13 +3,13 @@
 void print_bitboard(u64 bitboard)
 {
     printf("\n");
-    u64 mask = 0b1000000000000000000000000000000000000000000000000000000000000000ULL;
+    u64 mask = 9223372036854775808ULL;
+
     for (int rank = 0; rank < 8; rank++)
     {
 
         for (int file = 0; file < 8; file++)
         {
-            int square = rank * 8 + file;
 
             if (!file)
             {

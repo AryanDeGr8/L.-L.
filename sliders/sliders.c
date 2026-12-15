@@ -720,6 +720,7 @@ u64 generate_rook_magic(Square square)
     }
 
     printf("Magic generation failed for rook!");
+    return EMPTY_BITBOARD;
 }
 
 u64 generate_bishop_magic(Square square)
@@ -781,6 +782,7 @@ u64 generate_bishop_magic(Square square)
     }
 
     printf("Magic generation failed for bishop!");
+    return EMPTY_BITBOARD;
 }
 
 void initialise_bishop_attacks(u64 table[])
