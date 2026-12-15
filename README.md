@@ -1,8 +1,8 @@
 # L.-L.
 
-L. L. is a UCI chess engine written in C
+L. L. is a UCI chess engine written in C (under development)
 
-This is a hobby project I made to learn how chess engines work
+This is a hobby project I decided to pick up to learn how chess engines work
 
 ### Generative AI Disclosure
 
