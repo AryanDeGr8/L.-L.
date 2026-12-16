@@ -1,0 +1,46 @@
+#ifndef MOVE_H
+
+#define MOVE_H
+
+#include "../bitboard/bitboard.h"
+
+typedef unsigned short int Move;
+
+typedef unsigned char uint8_t;
+
+// flags  to     from
+// 0000   000000 000000
+
+Square get_to(Move move);
+
+Square get_from(Move move);
+
+uint8_t get_flags(Move);
+
+uint8_t get_promoted_piece_mask(Move move);
+
+uint8_t is_castle(Move move);
+
+uint8_t is_capture(Move move);
+
+uint8_t is_enpassant(Move move);
+
+uint8_t is_quiet_move(Move move);
+
+uint8_t is_double_pawn_push(Move move);
+
+Move encode_move(Square to, Square from, uint8_t flags);
+
+uint8_t set_promotion_flag(Piece piece, uint8_t is_capture);
+
+uint8_t set_castle_flag(uint8_t is_queenside);
+
+uint8_t set_double_pawn_push_flag();
+
+uint8_t set_quiet_move_flag();
+
+uint8_t set_enpassant_flag();
+
+uint8_t set_capture_flag();
+
+#endif
