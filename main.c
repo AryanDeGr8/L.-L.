@@ -17,7 +17,7 @@ int main()
 
     print_board(&b1);
 
-    printf("The kins %s in check!\n", is_king_in_check(&b1, BLACK) ? "is" : "is not");
+    printf("The kins %s in check!\n", is_king_in_check(&b1, WHITE) ? "is" : "is not");
 
     return 0;
 }

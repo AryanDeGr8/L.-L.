@@ -31,6 +31,16 @@ uint8_t get_flags(Move move)
     return (move & FLAG_MASK) >> 12;
 }
 
+uint8_t is_kingside_castle(Move move)
+{
+    return (get_flags(move) == KING_CASTLE_MASK) ? 1 : 0;
+}
+
+uint8_t is_queenside_castle(Move move)
+{
+    return (get_flags(move) == KING_CASTLE_MASK) ? 1 : 0;
+}
+
 uint8_t is_castle(Move move)
 {
     uint8_t flags = get_flags(move);
@@ -133,117 +143,185 @@ uint8_t set_capture_flag()
     return CAPTURE_MASK;
 }
 
+void update_board_squares_with_move(Board *board, Side side, Square from_square, Square to_square, Piece piece, Piece captured_piece)
+{
+    Side adversary = side ? WHITE : BLACK;
+
+    board->squares_array[from_square] = NO_PIECE;
+    board->squares_array[to_square] = piece;
+
+    board->piece_bitboards[piece] = pop_bit(board->piece_bitboards[piece], from_square);
+    board->piece_bitboards[piece] = set_bit(board->piece_bitboards[piece], to_square);
+
+    board->side_bitboards[side] = pop_bit(board->side_bitboards[side], from_square);
+    board->side_bitboards[side] = set_bit(board->side_bitboards[side], to_square);
+
+    if (captured_piece != NO_PIECE)
+    {
+        board->piece_bitboards[captured_piece] = pop_bit(board->piece_bitboards[captured_piece], to_square);
+        board->side_bitboards[adversary] = pop_bit(board->side_bitboards[adversary], to_square);
+    }
+
+    board->side_bitboards[BOTH] = board->side_bitboards[side] | board->side_bitboards[adversary];
+}
+
 int make_move(Board *board, Move move)
 {
-    Square to_square = get_to(move);
-    Square from_square = get_from(move);
+    // Assume move is pseudo legal
+    const Square to_square = get_to(move);
+    const Square from_square = get_from(move);
 
-    Piece piece = board->squares_array[from_square];
-    Side side = board->side_to_move;
-
-    u64 from_bb = set_bit(EMPTY_BITBOARD, from_square);
-    u64 to_bb = set_bit(EMPTY_BITBOARD, to_square);
+    const Piece piece = board->squares_array[from_square];
+    const Piece captured_piece = board->squares_array[to_square];
+    const Side side = board->side_to_move;
 
     Board old_board = {0};
 
     memcpy(&old_board, board, sizeof(Board));
 
-    if (piece == NO_PIECE)
+    update_board_squares_with_move(board, side, from_square, to_square, piece, captured_piece);
+
+    uint8_t promoted_piece_mask = get_promoted_piece_mask(move);
+
+    switch (promoted_piece_mask)
     {
-        return 1;
+    case KNIGHT_PROMOTION_MASK:
+
+        Piece promoted = side ? n : N;
+        board->squares_array[to_square] = promoted;
+
+        board->piece_bitboards[promoted] = set_bit(board->piece_bitboards[promoted], to_square);
+        board->piece_bitboards[piece] = pop_bit(board->piece_bitboards[piece], to_square);
+
+        break;
+
+    case BISHOP_PROMOTION_MASK:
+        promoted = side ? b : B;
+        board->squares_array[to_square] = promoted;
+
+        board->piece_bitboards[promoted] = set_bit(board->piece_bitboards[promoted], to_square);
+        board->piece_bitboards[piece] = pop_bit(board->piece_bitboards[piece], to_square);
+
+        break;
+    case ROOK_PROMOTION_MASK:
+        promoted = side ? r : R;
+        board->squares_array[to_square] = promoted;
+
+        board->piece_bitboards[promoted] = set_bit(board->piece_bitboards[promoted], to_square);
+        board->piece_bitboards[piece] = pop_bit(board->piece_bitboards[piece], to_square);
+
+        break;
+    case QUEEN_PROMOTION_MASK:
+        promoted = side ? q : Q;
+        board->squares_array[to_square] = promoted;
+
+        board->piece_bitboards[promoted] = set_bit(board->piece_bitboards[promoted], to_square);
+        board->piece_bitboards[piece] = pop_bit(board->piece_bitboards[piece], to_square);
+
+        break;
     }
 
-    if (!is_enpassant(move) && is_capture(move) && (board->squares_array[to_square] == NO_PIECE))
+    if (is_enpassant(move))
     {
-        return 1;
+        switch (side)
+        {
+        case WHITE:
+            board->piece_bitboards[p] = pop_bit(board->piece_bitboards[p], to_square - 8);
+            board->side_bitboards[BLACK] = pop_bit(board->side_bitboards[BLACK], to_square - 8);
+
+            board->side_bitboards[BOTH] = board->side_bitboards[BLACK] | board->side_bitboards[WHITE];
+
+            break;
+        case BLACK:
+            board->piece_bitboards[P] = pop_bit(board->piece_bitboards[P], to_square + 8);
+            board->side_bitboards[WHITE] = pop_bit(board->side_bitboards[WHITE], to_square + 8);
+
+            board->side_bitboards[BOTH] = board->side_bitboards[BLACK] | board->side_bitboards[WHITE];
+
+            break;
+        }
     }
 
-    if (is_enpassant(move) && (board->enpassant_square != to_square))
+    if (is_castle(move))
     {
-        return 1;
-    }
-
-    if (is_castle(move) && !(side ? (board->castlilng_rights & (BLACK_KINGSIDE | BLACK_QUEENSIDE)) : (board->castlilng_rights & (WHITE_KINGSIDE | WHITE_QUEENSIDE))))
-    {
-        return 1;
+        board->castlilng_rights &= (side ? ~(BLACK_KINGSIDE | BLACK_QUEENSIDE) : ~(WHITE_KINGSIDE | WHITE_QUEENSIDE));
     }
 
     switch (piece)
     {
-    case P:
+    case K:
+        board->castlilng_rights &= ~(WHITE_KINGSIDE | WHITE_QUEENSIDE);
+        break;
 
-        // Quiet Moves
+    case k:
+        board->castlilng_rights &= ~(BLACK_KINGSIDE | BLACK_QUEENSIDE);
+        break;
 
-        if (is_enpassant(move))
+    case R:
+        switch (from_square)
         {
-            // Enpassant Capture
-            if ((pawn_attacks(from_square, side) & to_bb) && !get_bit(board->side_bitboards[BOTH], to_square))
-            {
-            }
-        }
-        else if (is_double_pawn_push(move))
-        {
-            // Double Pawn Push
-            if ((from_bb & FIRST_AND_SECOND_RANK & ~FIRST_RANK) && ((pawn_quiet_moves(from_square, side)) & ~board->side_bitboards[BOTH]))
-            {
-            }
-        }
-        else
-        {
-            // Single Pawn Push
-        }
-        if ((from_square == to_square - 8) && !get_bit(board->side_bitboards[BOTH], to_square))
-        {
-        }
-        // if (pawn_quiet_moves(from_square, side) & to_bb &)
-        // {
-        // }
-
-        // Double Pawn Push
-        if ((from_square == to_square - 16) && !get_bit(board->side_bitboards[BOTH], to_square) && !get_bit(board->side_bitboards[BOTH], from_square + 8) && (set_bit(EMPTY_BITBOARD, from_square) & FIRST_AND_SECOND_RANK & ~FIRST_RANK))
-        {
-        }
-
-        // Enpassant
-        if ((to_square == board->enpassant_square) && board)
-
-            // Promotion
+        case h1:
+            board->castlilng_rights &= ~(WHITE_KINGSIDE);
 
             break;
-    case N:
-        /* code */
-        break;
-    case B:
-        /* code */
-        break;
-    case R:
-        /* code */
-        break;
-    case Q:
-        /* code */
-        break;
-    case K:
-        /* code */
-        break;
-    case p:
-        /* code */
-        break;
-    case n:
-        /* code */
-        break;
-    case b:
-        /* code */
+        case a1:
+            board->castlilng_rights &= ~(WHITE_QUEENSIDE);
+
+            break;
+        }
         break;
     case r:
-        /* code */
-        break;
-    case q:
-        /* code */
-        break;
-    case k:
-        /* code */
+        switch (from_square)
+        {
+        case h8:
+            board->castlilng_rights &= ~(BLACK_KINGSIDE);
+
+            break;
+        case a8:
+            board->castlilng_rights &= ~(BLACK_QUEENSIDE);
+
+            break;
+        }
         break;
     }
+
+    if (is_double_pawn_push(move))
+    {
+        switch (side)
+        {
+        case WHITE:
+            board->enpassant_square = to_square - 8;
+            break;
+        case BLACK:
+            board->enpassant_square = to_square + 8;
+            break;
+        }
+    }
+
+    if ((piece == P) || (piece == p) || is_capture(move))
+    {
+        board->halfmove_clock = 0;
+    }
+    else
+    {
+        board->halfmove_clock++;
+    }
+
+    if (side == BLACK)
+    {
+        board->fullmove_counter++;
+    }
+
+    board->side_to_move = side ? WHITE : BLACK;
+
+    if (is_king_in_check(board, side))
+    {
+        memcpy(board, &old_board, sizeof(Board));
+
+        return 1;
+    }
+
+    return 0;
 }
 
 int is_king_in_check(const Board const *board, Side side)

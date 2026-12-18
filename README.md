@@ -7,12 +7,14 @@ This is a hobby project I decided to pick up to learn how chess engines work
 <!-- ### Thank You for the Help!
 - Stockfish Discord
 - lily
-- tsoj
+- dan
+- nano
 - ciekce
 - sp00ph
-- swedishchef
 - anematode
-- nano  -->
+- swedishchef
+- tsoj
+  -->
 
 ### Generative AI Disclosure
 
