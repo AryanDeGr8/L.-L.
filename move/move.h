@@ -4,6 +4,12 @@
 
 #include "../bitboard/bitboard.h"
 
+#include "../board/board.h"
+
+#include "../sliders/sliders.h"
+
+#include "../nonsliders/nonsliders.h"
+
 typedef unsigned short int Move;
 
 typedef unsigned char uint8_t;
@@ -42,5 +48,9 @@ uint8_t set_quiet_move_flag();
 uint8_t set_enpassant_flag();
 
 uint8_t set_capture_flag();
+
+int is_king_in_check(const Board const *board, Side side);
+
+int make_move(Board *board, Move move);
 
 #endif
