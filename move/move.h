@@ -12,6 +12,14 @@
 
 typedef unsigned short int Move;
 
+#define MAX_MOVES 256
+
+typedef struct
+{
+    Move moves[MAX_MOVES];
+    unsigned int count;
+} MoveList;
+
 typedef unsigned char uint8_t;
 
 // flags  to     from
@@ -52,5 +60,9 @@ uint8_t set_capture_flag();
 int is_king_in_check(const Board const *board, Side side);
 
 int make_move(Board *board, Move move);
+
+void MoveList_insert(MoveList *move_list, Move move);
+
+void generate_moves(Board *board, MoveList *move_list);
 
 #endif

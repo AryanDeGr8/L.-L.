@@ -10,14 +10,18 @@ int main()
     printf("This shall be my very own Chess Engine.\nNamed after Lelouch Lamperouge from Code Geass - Lelouch of the Rebellion.\n");
     initialise_slider_attacks();
 
-    Board b1 = {0};
+    Board board = {0};
 
-    char fen[] = "rnbqkbnr/ppppPppp/8/4R2B/7b/8/PPPPP1PP/RNBQKBNR b KQkq - 0 1";
-    read_fen(&b1, fen);
+    char fen[] = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBrPPP/R3K2R w KQkq - 0 0";
+    read_fen(&board, fen);
 
-    print_board(&b1);
+    print_board(&board);
 
-    printf("The kins %s in check!\n", is_king_in_check(&b1, WHITE) ? "is" : "is not");
+    int move_fail = make_move(&board, encode_move(a1, b1, set_quiet_move_flag()));
+
+    print_board(&board);
+
+    printf("The move was%s successful!\n", move_fail ? " not" : "");
 
     return 0;
 }
