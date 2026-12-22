@@ -14,6 +14,17 @@ typedef unsigned short int Move;
 
 #define MAX_MOVES 256
 
+#define QUIET_MOVE_MASK 0U
+#define DOUBLE_PAWN_PUSH_MASK 1U
+#define KING_CASTLE_MASK 2U
+#define QUEEN_CASTLE_MASK 3U
+#define CAPTURE_MASK 4U
+#define EN_PASSANT_MASK 5U
+#define KNIGHT_PROMOTION_MASK 8U
+#define BISHOP_PROMOTION_MASK 9U
+#define ROOK_PROMOTION_MASK 10U
+#define QUEEN_PROMOTION_MASK 11U
+
 typedef struct
 {
     Move moves[MAX_MOVES];

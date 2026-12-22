@@ -15,7 +15,7 @@ int main()
     MoveList move_list = {0};
 
     // char fen[] = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBrPPP/R3K2R w KQkq - 0 0";
-    char fen[] = "rnbqkbnr/8/8/8/8/8/8/RNBQKBNR b KQkq - 0 1";
+    char fen[] = START_POSITION;
 
     read_fen(&board, fen);
 
