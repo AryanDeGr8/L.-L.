@@ -649,7 +649,6 @@ void insert_king_attacks(Board *board, MoveList *move_list, Square from_square)
     }
 }
 
-// TODO: Implement this shit
 void insert_king_castles(Board *board, MoveList *move_list, Square from_square)
 {
     Side side = (board->squares_array[from_square] == K) ? WHITE : BLACK;
@@ -694,22 +693,169 @@ void insert_quiet_pawn_moves(Board *board, MoveList *move_list, Square from_squa
 {
     Side side = (board->squares_array[from_square] == B) ? WHITE : BLACK;
 
-    u64 moves_bitboard = pawn_quiet_moves(from_square, side);
+    u64 moves_bitboard = pawn_quiet_moves(from_square, side) & ~board->side_bitboards[BOTH];
+
+    Board temp = {0};
 
     switch (side)
     {
     case WHITE:
+
         if (set_bit(EMPTY_BITBOARD, from_square) & FIRST_AND_SECOND_RANK & ~FIRST_RANK)
         {
-        }
+            if (board->squares_array[from_square + 8] == NO_PIECE)
+            {
+                Move move = encode_move(from_square, from_square + 8, set_quiet_move_flag());
 
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+                }
+            }
+
+            // Double pawn pushes
+            if ((board->squares_array[from_square + 16] == NO_PIECE) && (board->squares_array[from_square + 8] == NO_PIECE))
+            {
+                Move move = encode_move(from_square, from_square + 16, set_double_pawn_push_flag());
+
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+                }
+            }
+        }
+        else if (set_bit(EMPTY_BITBOARD, from_square) & SEVENTH_AND_EIGHTH_RANK & ~EIGHTH_RANK)
+        {
+
+            Square to_square = get_lsb_index(moves_bitboard);
+
+            while (moves_bitboard)
+            {
+                Move move = encode_move(from_square, to_square, set_promotion_flag(Q, 0));
+
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+
+                    MoveList_insert(move_list, encode_move(from_square, to_square, set_promotion_flag(R, 0)));
+                    MoveList_insert(move_list, encode_move(from_square, to_square, set_promotion_flag(N, 0)));
+                    MoveList_insert(move_list, encode_move(from_square, to_square, set_promotion_flag(B, 0)));
+                }
+
+                moves_bitboard = pop_bit(moves_bitboard, to_square);
+            }
+        }
+        else
+        {
+            Square to_square = get_lsb_index(moves_bitboard);
+
+            while (moves_bitboard)
+            {
+                Move move = encode_move(from_square, to_square, set_quiet_move_flag());
+
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+                }
+
+                moves_bitboard = pop_bit(moves_bitboard, to_square);
+            }
+        }
         break;
     case BLACK:
 
         if (set_bit(EMPTY_BITBOARD, from_square) & SEVENTH_AND_EIGHTH_RANK & ~EIGHTH_RANK)
         {
-        }
+            if (board->squares_array[from_square - 8] == NO_PIECE)
+            {
+                Move move = encode_move(from_square, from_square - 8, set_quiet_move_flag());
 
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+                }
+            }
+
+            // Double pawn pushes
+            if ((board->squares_array[from_square - 16] == NO_PIECE) && (board->squares_array[from_square - 8] == NO_PIECE))
+            {
+                Move move = encode_move(from_square, from_square - 16, set_double_pawn_push_flag());
+
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+                }
+            }
+        }
+        else if (set_bit(EMPTY_BITBOARD, from_square) & FIRST_AND_SECOND_RANK & ~FIRST_RANK)
+        {
+
+            Square to_square = get_lsb_index(moves_bitboard);
+
+            while (moves_bitboard)
+            {
+                Move move = encode_move(from_square, to_square, set_promotion_flag(q, 0));
+
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+
+                    MoveList_insert(move_list, encode_move(from_square, to_square, set_promotion_flag(r, 0)));
+                    MoveList_insert(move_list, encode_move(from_square, to_square, set_promotion_flag(n, 0)));
+                    MoveList_insert(move_list, encode_move(from_square, to_square, set_promotion_flag(b, 0)));
+                }
+
+                moves_bitboard = pop_bit(moves_bitboard, to_square);
+            }
+        }
+        else
+        {
+            Square to_square = get_lsb_index(moves_bitboard);
+
+            while (moves_bitboard)
+            {
+                Move move = encode_move(from_square, to_square, set_quiet_move_flag());
+
+                memcpy(&temp, board, sizeof(Board));
+
+                int fail = make_move(&temp, move);
+
+                if (!fail)
+                {
+                    MoveList_insert(move_list, move);
+                }
+
+                moves_bitboard = pop_bit(moves_bitboard, to_square);
+            }
+        }
         break;
     }
 
@@ -721,22 +867,44 @@ void insert_pawn_attacks(Board *board, MoveList *move_list, Square from_square)
     Side side = (board->squares_array[from_square] == B) ? WHITE : BLACK;
 }
 
-void insert_pawn_enpassants(Board *board, MoveList *move_list, Square from_square)
+void insert_pawn_enpassants(Board *board, MoveList *move_list)
 {
-    Side side = (board->squares_array[from_square] == B) ? WHITE : BLACK;
-}
+    Square ep_square = board->enpassant_square;
+    if (ep_square == NO_PIECE)
+    {
+        return;
+    }
 
-void insert_pawn_promotions(Board *board, MoveList *move_list, Square from_square)
-{
-    Side side = (board->squares_array[from_square] == B) ? WHITE : BLACK;
+    Side side = board->side_to_move;
+
+    u64 moves_bitboard = pawn_attacks(ep_square, side ? WHITE : BLACK) & board->side_bitboards[side ? p : P];
+
+    Board temp = {0};
+
+    while (moves_bitboard)
+    {
+        Square from_square = get_lsb_index(moves_bitboard);
+
+        Move move = encode_move(from_square, ep_square, set_enpassant_flag());
+
+        memcpy(&temp, board, sizeof(Board));
+
+        int fail = make_move(&temp, move);
+
+        if (!fail)
+        {
+            MoveList_insert(move_list, move);
+        }
+
+        moves_bitboard = pop_bit(moves_bitboard, from_square);
+    }
 }
 
 void insert_pawn_moves(Board *board, MoveList *move_list, Square from_square)
 {
     insert_quiet_pawn_moves(board, move_list, from_square);
     insert_pawn_attacks(board, move_list, from_square);
-    insert_pawn_enpassants(board, move_list, from_square);
-    insert_pawn_promotions(board, move_list, from_square);
+    insert_pawn_enpassants(board, move_list);
 }
 
 void generate_moves(Board *board, MoveList *move_list)
