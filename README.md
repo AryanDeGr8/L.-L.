@@ -14,6 +14,8 @@ This is a hobby project I decided to pick up to learn how chess engines work
 - anematode
 - swedishchef
 - tsoj
+- AdrianStockfish
+- sllytca
   -->
 
 ### Generative AI Disclosure

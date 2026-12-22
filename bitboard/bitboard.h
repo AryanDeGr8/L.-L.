@@ -32,10 +32,6 @@
 
 #define G_AND_H_FILE 0x0303030303030303ULL
 
-void print_bitboard(u64 bitboard);
-
-int count_bits(u64 bitboard);
-
 typedef enum
 {
     h1,
@@ -136,5 +132,11 @@ typedef enum
     BLACK_KINGSIDE = 2,
     BLACK_QUEENSIDE = 1,
 } CastlingMask;
+
+void print_bitboard(u64 bitboard);
+
+char *convert_square_to_str(Square square);
+
+int count_bits(u64 bitboard);
 
 #endif

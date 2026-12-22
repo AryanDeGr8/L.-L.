@@ -57,12 +57,16 @@ uint8_t set_enpassant_flag();
 
 uint8_t set_capture_flag();
 
-int is_king_in_check(const Board const *board, Side side);
+int is_king_in_check(const Board *board, Side side);
 
 int make_move(Board *board, Move move);
 
 void MoveList_insert(MoveList *move_list, Move move);
 
 void generate_moves(Board *board, MoveList *move_list);
+
+void print_move(Move move);
+
+void MoveList_print(MoveList *move_list);
 
 #endif
