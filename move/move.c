@@ -649,24 +649,24 @@ void insert_king_castles(Board *board, MoveList *move_list, Square from_square)
     {
     case WHITE:
 
-        if ((board->castlilng_rights & WHITE_KINGSIDE) && !is_king_in_check(board, WHITE) && !(is_square_attacked(board, f1, WHITE)) && !is_square_attacked(board, g1, WHITE) && (from_square == e1) && (board->squares_array[f1] == NO_PIECE) && (board->squares_array[g1] == NO_PIECE))
+        if ((board->castlilng_rights & WHITE_KINGSIDE) && !is_king_in_check(board, WHITE) && !(is_square_attacked(board, f1, WHITE)) && !is_square_attacked(board, g1, WHITE) && (from_square == e1) && (board->squares_array[f1] == NO_PIECE) && (board->squares_array[g1] == NO_PIECE) && (board->squares_array[h1] == R))
         {
             MoveList_insert(move_list, encode_move(e1, g1, set_castle_flag(0)));
         }
 
-        if ((board->castlilng_rights & WHITE_QUEENSIDE) && !is_king_in_check(board, WHITE) && !(is_square_attacked(board, d1, WHITE)) && !is_square_attacked(board, c1, WHITE) && (from_square == e1) && (board->squares_array[b1] == NO_PIECE) && (board->squares_array[c1] == NO_PIECE) && (board->squares_array[d1] == NO_PIECE))
+        if ((board->castlilng_rights & WHITE_QUEENSIDE) && !is_king_in_check(board, WHITE) && !(is_square_attacked(board, d1, WHITE)) && !is_square_attacked(board, c1, WHITE) && (from_square == e1) && (board->squares_array[b1] == NO_PIECE) && (board->squares_array[c1] == NO_PIECE) && (board->squares_array[d1] == NO_PIECE) && (board->squares_array[a1] == R))
         {
             MoveList_insert(move_list, encode_move(e1, c1, set_castle_flag(1)));
         }
 
         break;
     case BLACK:
-        if ((board->castlilng_rights & BLACK_KINGSIDE) && !is_king_in_check(board, BLACK) && !(is_square_attacked(board, f8, BLACK)) && !is_square_attacked(board, g8, BLACK) && (from_square == e8) && (board->squares_array[f8] == NO_PIECE) && (board->squares_array[g8] == NO_PIECE))
+        if ((board->castlilng_rights & BLACK_KINGSIDE) && !is_king_in_check(board, BLACK) && !(is_square_attacked(board, f8, BLACK)) && !is_square_attacked(board, g8, BLACK) && (from_square == e8) && (board->squares_array[f8] == NO_PIECE) && (board->squares_array[g8] == NO_PIECE) && (board->squares_array[h8] == r))
         {
             MoveList_insert(move_list, encode_move(e8, g8, set_castle_flag(0)));
         }
 
-        if ((board->castlilng_rights & BLACK_QUEENSIDE) && !is_king_in_check(board, BLACK) && !(is_square_attacked(board, d8, BLACK)) && !is_square_attacked(board, c8, BLACK) && (from_square == e8) && (board->squares_array[b8] == NO_PIECE) && (board->squares_array[c8] == NO_PIECE) && (board->squares_array[d8] == NO_PIECE))
+        if ((board->castlilng_rights & BLACK_QUEENSIDE) && !is_king_in_check(board, BLACK) && !(is_square_attacked(board, d8, BLACK)) && !is_square_attacked(board, c8, BLACK) && (from_square == e8) && (board->squares_array[b8] == NO_PIECE) && (board->squares_array[c8] == NO_PIECE) && (board->squares_array[d8] == NO_PIECE) && (board->squares_array[a8] == r))
         {
             MoveList_insert(move_list, encode_move(e8, c8, set_castle_flag(1)));
         }
@@ -1011,7 +1011,6 @@ void insert_pawn_moves(Board *board, MoveList *move_list, Square from_square)
 {
     insert_quiet_pawn_moves(board, move_list, from_square);
     insert_pawn_attacks(board, move_list, from_square);
-    insert_pawn_enpassants(board, move_list);
 }
 
 void generate_moves(Board *board, MoveList *move_list)
@@ -1019,6 +1018,8 @@ void generate_moves(Board *board, MoveList *move_list)
     Side side = board->side_to_move;
 
     u64 side_occupancies = board->side_bitboards[side];
+
+    insert_pawn_enpassants(board, move_list);
 
     while (side_occupancies)
     {
@@ -1130,7 +1131,7 @@ void print_move(Move move)
         break;
     }
 
-    printf("%s\n", move_str);
+    printf("%s", move_str);
 }
 
 void MoveList_print(MoveList *move_list)
@@ -1138,22 +1139,23 @@ void MoveList_print(MoveList *move_list)
     for (unsigned int i = 0; i < move_list->count; i++)
     {
         print_move(move_list->moves[i]);
+        printf("\n");
     }
 }
 
-int perft(Board *board, int depth)
+u64 perft(Board *board, int depth)
 {
     if (depth < 0)
     {
         fprintf(stderr, "perft: what the fuck are you doing depth should be a whole number\n");
         return -1;
     }
-    int nodes = 0;
+    u64 nodes = 0ULL;
     MoveList move_list = {0};
 
     if (depth == 0)
     {
-        return 1;
+        return 1ULL;
     }
     else
     {
@@ -1169,5 +1171,22 @@ int perft(Board *board, int depth)
         }
 
         return nodes;
+    }
+}
+
+void splitperft(Board *board, int depth)
+{
+    MoveList move_list = {0};
+    generate_moves(board, &move_list);
+
+    Board temp = {0};
+    memcpy(&temp, board, sizeof(Board));
+
+    for (unsigned int i = 0; i < move_list.count; i++)
+    {
+        print_move(move_list.moves[i]);
+        make_move(board, move_list.moves[i]);
+        printf(" - %lld\n", perft(board, depth - 1));
+        memcpy(board, &temp, sizeof(Board));
     }
 }

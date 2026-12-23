@@ -14,7 +14,7 @@ int main()
     Board board = {0};
 
     // char fen[] = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBrPPP/R3K2R w KQkq - 0 0";
-    char fen[] = PERFT_POSITION_6;
+    char fen[] = PERFT_POSITION_2;
 
     read_fen(&board, fen);
 
@@ -28,8 +28,16 @@ int main()
 
     for (int i = 0; i < 8; i++)
     {
-        printf("%d\n", perft(&board, i));
+        printf("%lld\n", perft(&board, i));
     }
+
+    // make_move(&board, encode_move(e5, g6, set_capture_flag()));
+    // make_move(&board, encode_move(b6, c8, set_quiet_move_flag()));
+    // make_move(&board, encode_move(g6, h8, set_capture_flag()));
+
+    // print_board(&board);
+
+    // splitperft(&board, 4);
 
     return 0;
 }

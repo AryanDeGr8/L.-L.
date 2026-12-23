@@ -80,6 +80,8 @@ void print_move(Move move);
 
 void MoveList_print(MoveList *move_list);
 
-int perft(Board *board, int depth);
+u64 perft(Board *board, int depth);
+
+void splitperft(Board *board, int depth);
 
 #endif
