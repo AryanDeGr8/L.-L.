@@ -12,24 +12,24 @@ int main()
     initialise_slider_attacks();
 
     Board board = {0};
-    MoveList move_list = {0};
 
     // char fen[] = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBrPPP/R3K2R w KQkq - 0 0";
-    char fen[] = START_POSITION;
+    char fen[] = PERFT_POSITION_6;
 
     read_fen(&board, fen);
 
-    print_board(&board);
+    // print_board(&board);
 
-    // int move_fail = make_move(&board, encode_move(a1, b1, set_quiet_move_flag()));
+    // for (int i = 0; i < 64; i++)
+    // {
+    //     print_bitboard(pawn_attacks(i, BLACK));
+    //     getc(stdin);
+    // }
 
-    generate_moves(&board, &move_list);
-
-    print_board(&board);
-
-    MoveList_print(&move_list);
-
-    // printf("The move was%s successful!\n", move_fail ? " not" : "");
+    for (int i = 0; i < 8; i++)
+    {
+        printf("%d\n", perft(&board, i));
+    }
 
     return 0;
 }

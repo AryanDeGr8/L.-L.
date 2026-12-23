@@ -80,4 +80,6 @@ void print_move(Move move);
 
 void MoveList_print(MoveList *move_list);
 
+int perft(Board *board, int depth);
+
 #endif

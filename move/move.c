@@ -178,7 +178,6 @@ int make_move(Board *board, Move move)
     const Square from_square = get_from(move);
 
     const Piece piece = board->squares_array[from_square];
-    const Piece captured_piece = board->squares_array[to_square];
     const Side side = board->side_to_move;
 
     Board old_board = {0};
@@ -246,7 +245,6 @@ int make_move(Board *board, Move move)
     if (is_castle(move))
     {
         // move the rook as well
-
         switch (to_square)
         {
         case g1:
@@ -258,6 +256,7 @@ int make_move(Board *board, Move move)
         case g8:
             remove_piece(board, h8);
             put_piece(board, f8, r);
+            break;
 
         case c1:
             remove_piece(board, a1);
@@ -426,7 +425,7 @@ void MoveList_insert(MoveList *move_list, Move move)
 void insert_bishop_moves(Board *board, MoveList *move_list, Square from_square)
 {
 
-    Side side = (board->squares_array[from_square] == B) ? WHITE : BLACK;
+    Side side = board->side_to_move;
     u64 moves_bitboard = get_bishop_attacks(from_square, board->side_bitboards[BOTH]) & ~board->side_bitboards[side];
 
     Board temp = {0};
@@ -470,7 +469,7 @@ void insert_bishop_moves(Board *board, MoveList *move_list, Square from_square)
 void insert_rook_moves(Board *board, MoveList *move_list, Square from_square)
 {
 
-    Side side = (board->squares_array[from_square] == R) ? WHITE : BLACK;
+    Side side = board->side_to_move;
     u64 moves_bitboard = get_rook_attacks(from_square, board->side_bitboards[BOTH]) & ~board->side_bitboards[side];
 
     Board temp = {0};
@@ -514,7 +513,7 @@ void insert_rook_moves(Board *board, MoveList *move_list, Square from_square)
 void insert_queen_moves(Board *board, MoveList *move_list, Square from_square)
 {
 
-    Side side = (board->squares_array[from_square] == Q) ? WHITE : BLACK;
+    Side side = board->side_to_move;
     u64 moves_bitboard = get_queen_attacks(from_square, board->side_bitboards[BOTH]) & ~board->side_bitboards[side];
 
     Board temp = {0};
@@ -557,7 +556,7 @@ void insert_queen_moves(Board *board, MoveList *move_list, Square from_square)
 
 void insert_knight_moves(Board *board, MoveList *move_list, Square from_square)
 {
-    Side side = (board->squares_array[from_square] == N) ? WHITE : BLACK;
+    Side side = board->side_to_move;
     u64 moves_bitboard = knight_attacks(from_square) & ~board->side_bitboards[side];
 
     Board temp = {0};
@@ -601,7 +600,7 @@ void insert_knight_moves(Board *board, MoveList *move_list, Square from_square)
 void insert_king_attacks(Board *board, MoveList *move_list, Square from_square)
 {
 
-    Side side = (board->squares_array[from_square] == K) ? WHITE : BLACK;
+    Side side = board->side_to_move;
     u64 moves_bitboard = king_attacks(from_square) & ~board->side_bitboards[side];
 
     Board temp = {0};
@@ -644,7 +643,7 @@ void insert_king_attacks(Board *board, MoveList *move_list, Square from_square)
 
 void insert_king_castles(Board *board, MoveList *move_list, Square from_square)
 {
-    Side side = (board->squares_array[from_square] == K) ? WHITE : BLACK;
+    Side side = board->side_to_move;
 
     switch (side)
     {
@@ -985,7 +984,7 @@ void insert_pawn_enpassants(Board *board, MoveList *move_list)
 
     Side side = board->side_to_move;
 
-    u64 moves_bitboard = pawn_attacks(ep_square, side ? WHITE : BLACK) & board->side_bitboards[side ? p : P];
+    u64 moves_bitboard = pawn_attacks(ep_square, side ? WHITE : BLACK) & board->piece_bitboards[side ? p : P];
 
     Board temp = {0};
 
@@ -1139,5 +1138,36 @@ void MoveList_print(MoveList *move_list)
     for (unsigned int i = 0; i < move_list->count; i++)
     {
         print_move(move_list->moves[i]);
+    }
+}
+
+int perft(Board *board, int depth)
+{
+    if (depth < 0)
+    {
+        fprintf(stderr, "perft: what the fuck are you doing depth should be a whole number\n");
+        return -1;
+    }
+    int nodes = 0;
+    MoveList move_list = {0};
+
+    if (depth == 0)
+    {
+        return 1;
+    }
+    else
+    {
+        generate_moves(board, &move_list);
+
+        for (unsigned int i = 0; i < move_list.count; i++)
+        {
+            Board temp = {0};
+            memcpy(&temp, board, sizeof(Board));
+            make_move(board, move_list.moves[i]);
+            nodes += perft(board, depth - 1);
+            memcpy(board, &temp, sizeof(Board));
+        }
+
+        return nodes;
     }
 }
