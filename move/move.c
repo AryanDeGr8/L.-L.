@@ -171,6 +171,48 @@ void update_board_squares_with_move(Board *board, Square from_square, Square to_
     put_piece(board, to_square, piece);
 }
 
+int is_square_attacked(const Board *board, Square square, Side our_side)
+{
+    if (get_queen_attacks(square, board->side_bitboards[BOTH]) & (our_side ? board->piece_bitboards[Q] : board->piece_bitboards[q]))
+    {
+        return 1;
+    }
+
+    if (get_rook_attacks(square, board->side_bitboards[BOTH]) & (our_side ? board->piece_bitboards[R] : board->piece_bitboards[r]))
+    {
+        return 1;
+    }
+
+    if (get_bishop_attacks(square, board->side_bitboards[BOTH]) & (our_side ? board->piece_bitboards[B] : board->piece_bitboards[b]))
+    {
+        return 1;
+    }
+
+    if (knight_attacks(square) & (our_side ? board->piece_bitboards[N] : board->piece_bitboards[n]))
+    {
+        return 1;
+    }
+
+    if (pawn_attacks(square, our_side) & (our_side ? board->piece_bitboards[P] : board->piece_bitboards[p]))
+    {
+        return 1;
+    }
+
+    if (king_attacks(square) & (our_side ? board->piece_bitboards[K] : board->piece_bitboards[k]))
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
+int is_king_in_check(const Board *board, Side side)
+{
+    Square king_square = side ? get_lsb_index(board->piece_bitboards[k]) : get_lsb_index(board->piece_bitboards[K]);
+
+    return is_square_attacked(board, king_square, side);
+}
+
 int make_move(Board *board, Move move)
 {
     // Assume move is pseudo legal
@@ -365,48 +407,6 @@ int make_move(Board *board, Move move)
     }
 
     return 0;
-}
-
-int is_square_attacked(const Board *board, Square square, Side our_side)
-{
-    if (get_queen_attacks(square, board->side_bitboards[BOTH]) & (our_side ? board->piece_bitboards[Q] : board->piece_bitboards[q]))
-    {
-        return 1;
-    }
-
-    if (get_rook_attacks(square, board->side_bitboards[BOTH]) & (our_side ? board->piece_bitboards[R] : board->piece_bitboards[r]))
-    {
-        return 1;
-    }
-
-    if (get_bishop_attacks(square, board->side_bitboards[BOTH]) & (our_side ? board->piece_bitboards[B] : board->piece_bitboards[b]))
-    {
-        return 1;
-    }
-
-    if (knight_attacks(square) & (our_side ? board->piece_bitboards[N] : board->piece_bitboards[n]))
-    {
-        return 1;
-    }
-
-    if (pawn_attacks(square, our_side) & (our_side ? board->piece_bitboards[P] : board->piece_bitboards[p]))
-    {
-        return 1;
-    }
-
-    if (king_attacks(square) & (our_side ? board->piece_bitboards[K] : board->piece_bitboards[k]))
-    {
-        return 1;
-    }
-
-    return 0;
-}
-
-int is_king_in_check(const Board *board, Side side)
-{
-    Square king_square = side ? get_lsb_index(board->piece_bitboards[k]) : get_lsb_index(board->piece_bitboards[K]);
-
-    return is_square_attacked(board, king_square, side);
 }
 
 void MoveList_insert(MoveList *move_list, Move move)
@@ -1140,53 +1140,5 @@ void MoveList_print(MoveList *move_list)
     {
         print_move(move_list->moves[i]);
         printf("\n");
-    }
-}
-
-u64 perft(Board *board, int depth)
-{
-    if (depth < 0)
-    {
-        fprintf(stderr, "perft: what the fuck are you doing depth should be a whole number\n");
-        return -1;
-    }
-    u64 nodes = 0ULL;
-    MoveList move_list = {0};
-
-    if (depth == 0)
-    {
-        return 1ULL;
-    }
-    else
-    {
-        generate_moves(board, &move_list);
-
-        for (unsigned int i = 0; i < move_list.count; i++)
-        {
-            Board temp = {0};
-            memcpy(&temp, board, sizeof(Board));
-            make_move(board, move_list.moves[i]);
-            nodes += perft(board, depth - 1);
-            memcpy(board, &temp, sizeof(Board));
-        }
-
-        return nodes;
-    }
-}
-
-void splitperft(Board *board, int depth)
-{
-    MoveList move_list = {0};
-    generate_moves(board, &move_list);
-
-    Board temp = {0};
-    memcpy(&temp, board, sizeof(Board));
-
-    for (unsigned int i = 0; i < move_list.count; i++)
-    {
-        print_move(move_list.moves[i]);
-        make_move(board, move_list.moves[i]);
-        printf(" - %lld\n", perft(board, depth - 1));
-        memcpy(board, &temp, sizeof(Board));
     }
 }

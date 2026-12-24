@@ -1,7 +1,7 @@
 NAME := ll
 
 
-CFILES := main.c bitboard/bitboard.c uci/uci.c sliders/sliders.c nonsliders/nonsliders.c fen/fen.c board/board.c move/move.c
+CFILES := main.c bitboard/bitboard.c uci/uci.c sliders/sliders.c nonsliders/nonsliders.c fen/fen.c board/board.c move/move.c perft/perft.c
 CDEBUGFLAGS := -O0 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
 CFLAGS := -Ofast
 
@@ -14,5 +14,5 @@ debug:
 
 
 clean:
-	rm -f ll ll.exe %.o
+	rm -f $(NAME) $(NAME).exe %.o
 
