@@ -2,7 +2,9 @@
 #define UCI_H
 
 #include <stdio.h>
+#include <string.h>
+#include "../fen/fen.h"
 
-void init_uci();
+void initialise_uci();
 
 #endif

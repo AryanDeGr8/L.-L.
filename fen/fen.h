@@ -24,4 +24,12 @@
 
 void read_fen(Board *board, char fen[]);
 
+void set_up_position(Board *board,
+                     char *board_pieces_str,
+                     char *side_to_move_str,
+                     char *castling_rights_str,
+                     char *ep_square_str,
+                     char *halfmove_clock_str,
+                     char *fullmove_counter_str);
+
 #endif

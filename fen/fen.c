@@ -164,3 +164,19 @@ void read_fen(Board *board, char fen[])
         count++;
     }
 }
+
+void set_up_position(Board *board,
+                     char *board_pieces_str,
+                     char *side_to_move_str,
+                     char *castling_rights_str,
+                     char *ep_square_str,
+                     char *halfmove_clock_str,
+                     char *fullmove_counter_str)
+{
+    set_board_pieces(board, board_pieces_str);
+    set_board_side(board, side_to_move_str);
+    set_board_castling_rights(board, castling_rights_str);
+    set_board_enpassant_square(board, ep_square_str);
+    set_board_halfmove_clock(board, halfmove_clock_str);
+    set_board_fullmove_counter(board, fullmove_counter_str);
+}
