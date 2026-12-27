@@ -154,41 +154,6 @@ void read_fen(Board *board, char fen[])
                     ep_square_str,
                     halfmove_clock_str,
                     fullmove_counter_str);
-
-    // const char delim[] = " ";
-
-    // char *token = strtok(fen, delim);
-
-    // int count = 0;
-
-    // while (token != NULL)
-    // {
-    //     switch (count)
-    //     {
-    //     case 0:
-    //         set_board_pieces(board, token);
-    //         break;
-    //     case 1:
-    //         set_board_side(board, token);
-    //         break;
-    //     case 2:
-    //         set_board_castling_rights(board, token);
-    //         break;
-    //     case 3:
-    //         set_board_enpassant_square(board, token);
-    //         break;
-    //     case 4:
-    //         set_board_halfmove_clock(board, token);
-    //         break;
-    //     case 5:
-    //         set_board_fullmove_counter(board, token);
-    //         break;
-    //     }
-
-    //     token = strtok(NULL, delim);
-
-    //     count++;
-    // }
 }
 
 void set_up_position(Board *board,
