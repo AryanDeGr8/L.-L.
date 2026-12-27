@@ -10,6 +10,10 @@
 
 #include "../board/board.h"
 
+#include "../uci/uci.h"
+
+#include "../board/board.h"
+
 #define PERFT_POSITION_1 "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 #define PERFT_POSITION_2 "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
@@ -30,6 +34,6 @@ void set_up_position(Board *board,
                      char *castling_rights_str,
                      char *ep_square_str,
                      char *halfmove_clock_str,
-                     char *fullmove_counter_str); 
+                     char *fullmove_counter_str);
 
 #endif

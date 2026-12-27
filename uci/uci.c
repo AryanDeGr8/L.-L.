@@ -123,9 +123,13 @@ void initialise_uci()
         {
             display_isready_command_output();
         }
-        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "printpos", 9) == 0))
+        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "printpos", 8) == 0))
         {
             print_board(&current_board);
+        }
+        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "runperftsuite", 13) == 0))
+        {
+            run_perft_suite();
         }
         else
         {

@@ -15,22 +15,5 @@ int main()
 
     initialise_uci();
 
-    // char random_string[] = "  sdfjsd  sdfs agsd fg d g sdfg  sf g ";
-    // const char delim[] = " ";
-
-    // char *token = strtok(random_string, delim);
-
-    // int count = 0;
-
-    // while (token != NULL)
-    // {
-
-    //     printf("%s %d %s\n", token, count);
-
-    //     token = strtok(NULL, delim);
-
-    //     count++;
-    // }
-
     return 0;
 }

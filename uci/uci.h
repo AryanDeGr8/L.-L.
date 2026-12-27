@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../fen/fen.h"
+#include "../perft/perft.h"
 
 #define MAX_TOKENS 8192
 

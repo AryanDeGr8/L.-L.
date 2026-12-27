@@ -129,40 +129,66 @@ void read_fen(Board *board, char fen[])
 {
     memset(board, 0, sizeof(Board));
 
-    const char delim[] = " ";
+    Tokenizer tokenizer = {0};
 
-    char *token = strtok(fen, delim);
+    tokenize_str(&tokenizer, fen);
 
-    int count = 0;
+    char board_pieces_str[80];
+    char side_to_move_str[2];
+    char castling_rights_str[5];
+    char ep_square_str[3];
+    char halfmove_clock_str[5];
+    char fullmove_counter_str[5];
 
-    while (token != NULL)
-    {
-        switch (count)
-        {
-        case 0:
-            set_board_pieces(board, token);
-            break;
-        case 1:
-            set_board_side(board, token);
-            break;
-        case 2:
-            set_board_castling_rights(board, token);
-            break;
-        case 3:
-            set_board_enpassant_square(board, token);
-            break;
-        case 4:
-            set_board_halfmove_clock(board, token);
-            break;
-        case 5:
-            set_board_fullmove_counter(board, token);
-            break;
-        }
+    strncpy(board_pieces_str, tokenizer.tokens[0], sizeof(board_pieces_str));
+    strncpy(side_to_move_str, tokenizer.tokens[1], sizeof(side_to_move_str));
+    strncpy(castling_rights_str, tokenizer.tokens[2], sizeof(castling_rights_str));
+    strncpy(ep_square_str, tokenizer.tokens[3], sizeof(ep_square_str));
+    strncpy(halfmove_clock_str, tokenizer.tokens[4], sizeof(halfmove_clock_str));
+    strncpy(fullmove_counter_str, tokenizer.tokens[5], sizeof(fullmove_counter_str));
 
-        token = strtok(NULL, delim);
+    set_up_position(board,
+                    board_pieces_str,
+                    side_to_move_str,
+                    castling_rights_str,
+                    ep_square_str,
+                    halfmove_clock_str,
+                    fullmove_counter_str);
 
-        count++;
-    }
+    // const char delim[] = " ";
+
+    // char *token = strtok(fen, delim);
+
+    // int count = 0;
+
+    // while (token != NULL)
+    // {
+    //     switch (count)
+    //     {
+    //     case 0:
+    //         set_board_pieces(board, token);
+    //         break;
+    //     case 1:
+    //         set_board_side(board, token);
+    //         break;
+    //     case 2:
+    //         set_board_castling_rights(board, token);
+    //         break;
+    //     case 3:
+    //         set_board_enpassant_square(board, token);
+    //         break;
+    //     case 4:
+    //         set_board_halfmove_clock(board, token);
+    //         break;
+    //     case 5:
+    //         set_board_fullmove_counter(board, token);
+    //         break;
+    //     }
+
+    //     token = strtok(NULL, delim);
+
+    //     count++;
+    // }
 }
 
 void set_up_position(Board *board,
