@@ -30,6 +30,6 @@ void set_up_position(Board *board,
                      char *castling_rights_str,
                      char *ep_square_str,
                      char *halfmove_clock_str,
-                     char *fullmove_counter_str);
+                     char *fullmove_counter_str); 
 
 #endif

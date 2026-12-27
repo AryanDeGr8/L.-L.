@@ -5,6 +5,16 @@
 #include <string.h>
 #include "../fen/fen.h"
 
+#define MAX_TOKENS 8192
+
+typedef struct
+{
+    char *tokens[MAX_TOKENS];
+    int count;
+} Tokenizer;
+
+void tokenize_str(Tokenizer *tokenizer, char *str);
+
 void initialise_uci();
 
 #endif
