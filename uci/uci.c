@@ -205,6 +205,20 @@ void parse_position_command(Tokenizer *tokenizer, Board *board)
     }
 }
 
+void parse_go_command(Board *board)
+{
+    srand(time(NULL));
+    MoveList move_list = {0};
+
+    generate_moves(board, &move_list);
+
+    Move move = rand() % move_list.count;
+
+    printf("bestmove ");
+    print_move(move);
+    printf("\n");
+}
+
 void print_position(Board *board)
 {
     print_board(board);
@@ -250,6 +264,10 @@ void initialise_uci()
         else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "runperftsuite") == 0))
         {
             run_perft_suite();
+        }
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "go") == 0))
+        {
+            parse_go_command(&current_board);
         }
         else
         {

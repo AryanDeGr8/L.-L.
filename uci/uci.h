@@ -6,6 +6,9 @@
 #include "../fen/fen.h"
 #include "../perft/perft.h"
 
+#include <stdlib.h>
+#include <time.h>
+
 #define MAX_TOKENS 8192
 
 typedef struct
