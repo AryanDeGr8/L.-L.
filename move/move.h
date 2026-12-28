@@ -37,6 +37,13 @@ typedef unsigned char uint8_t;
 
 // flags  to     from
 // 0000   000000 000000
+Square get_to(Move move);
+
+Square get_from(Move move);
+
+uint8_t get_flags(Move move);
+
+uint8_t get_promoted_piece_mask(Move move);
 
 int make_move(Board *board, Move move);
 

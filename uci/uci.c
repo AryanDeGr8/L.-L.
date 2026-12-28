@@ -55,10 +55,70 @@ void parse_position_command(Tokenizer *tokenizer, Board *board)
     char halfmove_clock_str[5];
     char fullmove_counter_str[5];
 
-    if (tokenizer->tokens[1] != NULL && (strncmp(tokenizer->tokens[1], "startpos", 8) == 0))
+    if (tokenizer->tokens[1] != NULL && (strcmp(tokenizer->tokens[1], "startpos") == 0))
     {
         char fen[] = PERFT_POSITION_1;
         read_fen(board, fen);
+
+        if (tokenizer->tokens[2] != NULL && (strcmp(tokenizer->tokens[2], "moves") == 0))
+        {
+
+            MoveList move_list = {0};
+
+            for (int i = 3; (tokenizer->tokens[i] != NULL); i++)
+            {
+
+                int len_move = strlen(tokenizer->tokens[i]);
+
+                if ((len_move != 4) && (len_move != 5))
+                {
+                    // printf("THIS WAS HIT: LENGTH OF MOVE IS %d\n", len_move);
+                    break;
+                }
+
+                Square from_square = (7 - tokenizer->tokens[i][0] + 'a') + 8 * (tokenizer->tokens[i][1] - '1');
+                Square to_square = (7 - tokenizer->tokens[i][2] + 'a') + 8 * (tokenizer->tokens[i][3] - '1');
+
+                printf("%d %d\n", from_square, to_square);
+
+                uint8_t promoted_piece_mask = 0U;
+
+                if (len_move == 5)
+                {
+                    switch (tokenizer->tokens[i][4])
+                    {
+                    case 'q':
+                        promoted_piece_mask = QUEEN_PROMOTION_MASK;
+                        break;
+
+                    case 'r':
+                        promoted_piece_mask = ROOK_PROMOTION_MASK;
+                        break;
+                    case 'n':
+                        promoted_piece_mask = KNIGHT_PROMOTION_MASK;
+                        break;
+                    case 'b':
+                        promoted_piece_mask = BISHOP_PROMOTION_MASK;
+                        break;
+                    default:
+                        break;
+                    }
+                }
+
+                memset(&move_list, 0, sizeof(MoveList));
+                generate_moves(board, &move_list);
+
+                for (unsigned int move_count = 0; move_count < move_list.count; move_count++)
+                {
+                    Move move = move_list.moves[move_count];
+                    if ((get_to(move) == to_square) && (get_from(move) == from_square) && (get_promoted_piece_mask(move) == promoted_piece_mask))
+                    {
+                        make_move(board, move);
+                        break;
+                    }
+                }
+            }
+        }
     }
     else
 
@@ -82,6 +142,66 @@ void parse_position_command(Tokenizer *tokenizer, Board *board)
                         ep_square_str,
                         halfmove_clock_str,
                         fullmove_counter_str);
+
+        if (tokenizer->tokens[7] != NULL && (strcmp(tokenizer->tokens[7], "moves") == 0))
+        {
+
+            MoveList move_list = {0};
+
+            for (int i = 8; (tokenizer->tokens[i] != NULL); i++)
+            {
+
+                int len_move = strlen(tokenizer->tokens[i]);
+
+                if ((len_move != 4) && (len_move != 5))
+                {
+                    // printf("THIS WAS HIT: LENGTH OF MOVE IS %d\n", len_move);
+                    break;
+                }
+
+                Square from_square = (7 - tokenizer->tokens[i][0] + 'a') + 8 * (tokenizer->tokens[i][1] - '1');
+                Square to_square = (7 - tokenizer->tokens[i][2] + 'a') + 8 * (tokenizer->tokens[i][3] - '1');
+
+                printf("%d %d\n", from_square, to_square);
+
+                uint8_t promoted_piece_mask = 0U;
+
+                if (len_move == 5)
+                {
+                    switch (tokenizer->tokens[i][4])
+                    {
+                    case 'q':
+                        promoted_piece_mask = QUEEN_PROMOTION_MASK;
+                        break;
+
+                    case 'r':
+                        promoted_piece_mask = ROOK_PROMOTION_MASK;
+                        break;
+                    case 'n':
+                        promoted_piece_mask = KNIGHT_PROMOTION_MASK;
+                        break;
+                    case 'b':
+                        promoted_piece_mask = BISHOP_PROMOTION_MASK;
+                        break;
+                    default:
+                        break;
+                    }
+                }
+
+                memset(&move_list, 0, sizeof(MoveList));
+                generate_moves(board, &move_list);
+
+                for (unsigned int move_count = 0; move_count < move_list.count; move_count++)
+                {
+                    Move move = move_list.moves[move_count];
+                    if ((get_to(move) == to_square) && (get_from(move) == from_square) && (get_promoted_piece_mask(move) == promoted_piece_mask))
+                    {
+                        make_move(board, move);
+                        break;
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -107,27 +227,27 @@ void initialise_uci()
 
         print_tokens(&tokenizer);
 
-        if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "uci", 3) == 0))
+        if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "uci") == 0))
         {
             display_uci_command_output();
         }
-        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "quit", 4) == 0))
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "quit") == 0))
         {
             break;
         }
-        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "position", 8) == 0))
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "position") == 0))
         {
             parse_position_command(&tokenizer, &current_board);
         }
-        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "isready", 7) == 0))
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "isready") == 0))
         {
             display_isready_command_output();
         }
-        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "printpos", 8) == 0))
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "printpos") == 0))
         {
             print_board(&current_board);
         }
-        else if (tokenizer.tokens[0] != NULL && (strncmp(tokenizer.tokens[0], "runperftsuite", 13) == 0))
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "runperftsuite") == 0))
         {
             run_perft_suite();
         }
