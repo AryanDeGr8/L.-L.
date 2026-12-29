@@ -4,15 +4,19 @@
 
 void display_uci_command_output()
 {
-    printf("id name L. L. \n");
+    printf("id name L. L.\n");
+    // id author AryanDéGr8
     printf("id author AryanDéGr8\n");
 
     printf("uciok\n");
+
+    fflush(stdout);
 }
 
 void display_isready_command_output()
 {
     printf("readyok\n");
+    fflush(stdout);
 }
 
 void tokenize_str(Tokenizer *tokenizer, char *str)
@@ -217,6 +221,7 @@ void parse_go_command(Board *board)
     printf("bestmove ");
     print_move(move);
     printf("\n");
+    fflush(stdout);
 }
 
 void print_position(Board *board)
@@ -269,9 +274,13 @@ void initialise_uci()
         {
             parse_go_command(&current_board);
         }
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "ucinewgame") == 0))
+        {
+        }
         else
         {
             fprintf(stderr, "Invalid Command!\n");
+            fflush(stderr);
         }
     }
 

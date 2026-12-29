@@ -8,7 +8,6 @@
 #include "perft/perft.h"
 #include "uci/uci.h"
 
-
 int main()
 {
     printf("This shall be my very own Chess Engine.\nNamed after Lelouch Lamperouge from Code Geass - Lelouch of the Rebellion.\n");
