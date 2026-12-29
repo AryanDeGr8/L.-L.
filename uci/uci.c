@@ -212,7 +212,7 @@ void parse_go_command(Board *board)
 
     generate_moves(board, &move_list);
 
-    Move move = rand() % move_list.count;
+    Move move = move_list.moves[rand() % move_list.count];
 
     printf("bestmove ");
     print_move(move);
@@ -239,7 +239,7 @@ void initialise_uci()
 
         tokenize_str(&tokenizer, command);
 
-        print_tokens(&tokenizer);
+        // print_tokens(&tokenizer);
 
         if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "uci") == 0))
         {
