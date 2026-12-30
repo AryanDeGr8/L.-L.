@@ -1,6 +1,6 @@
 # L.-L.
 
-L. L. is a UCI chess engine written in C (under development)
+L. L. is a UCI chess engine written in C (plays random moves right now lol)
 
 This is a hobby project I decided to pick up to learn how chess engines work
 
