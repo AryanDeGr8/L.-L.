@@ -5,6 +5,7 @@
 #include <string.h>
 #include "../fen/fen.h"
 #include "../perft/perft.h"
+#include "../eval/eval.h"
 
 #include <stdlib.h>
 #include <time.h>

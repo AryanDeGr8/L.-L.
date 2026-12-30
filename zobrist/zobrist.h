@@ -2,4 +2,6 @@
 
 #define ZOBRIST_H
 
+void initialise_zobrist_randoms();
+
 #endif

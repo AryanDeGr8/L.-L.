@@ -44,6 +44,15 @@ void print_tokens(Tokenizer *tokenizer)
     }
 }
 
+void print_legal_moves(Board *board)
+{
+    MoveList move_list = {0};
+
+    generate_moves(board, &move_list);
+
+    MoveList_print(&move_list);
+}
+
 void parse_position_command(Tokenizer *tokenizer, Board *board)
 {
 
@@ -80,7 +89,7 @@ void parse_position_command(Tokenizer *tokenizer, Board *board)
                 Square from_square = (7 - tokenizer->tokens[i][0] + 'a') + 8 * (tokenizer->tokens[i][1] - '1');
                 Square to_square = (7 - tokenizer->tokens[i][2] + 'a') + 8 * (tokenizer->tokens[i][3] - '1');
 
-                printf("%d %d\n", from_square, to_square);
+                // printf("%d %d\n", from_square, to_square);
 
                 uint8_t promoted_piece_mask = 0U;
 
@@ -268,6 +277,8 @@ void initialise_uci()
         else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "printpos") == 0))
         {
             print_board(&current_board);
+
+            printf("Current evaluation: %d\n\n", evaluate(&current_board));
         }
         else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "runperftsuite") == 0))
         {
@@ -283,14 +294,18 @@ void initialise_uci()
         else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "setoption") == 0))
         {
         }
+        else if (tokenizer.tokens[0] != NULL && (strcmp(tokenizer.tokens[0], "printmoves") == 0))
+        {
+            print_legal_moves(&current_board);
+        }
         else
         {
-            fprintf(stderr, "Invalid Command!\n");
-            fflush(stderr);
+            // fprintf(stderr, "Invalid Command!\n");
         }
 
         // essential
         fflush(stdout);
+        fflush(stderr);
     }
 
     return;
