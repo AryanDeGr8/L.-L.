@@ -124,17 +124,24 @@ void parse_position_command(Tokenizer *tokenizer, Board *board)
     else
 
     {
-        if ((tokenizer->tokens[1] == NULL) || (tokenizer->tokens[2] == NULL) || (tokenizer->tokens[3] == NULL) || (tokenizer->tokens[4] == NULL) || (tokenizer->tokens[5] == NULL) || (tokenizer->tokens[6] == NULL))
+        if ((tokenizer->tokens[1] == NULL) ||
+            (tokenizer->tokens[2] == NULL) ||
+            (tokenizer->tokens[3] == NULL) ||
+            (tokenizer->tokens[4] == NULL) ||
+            (tokenizer->tokens[5] == NULL) ||
+            (tokenizer->tokens[6] == NULL) ||
+            (tokenizer->tokens[7] == NULL) ||
+            (strcmp(tokenizer->tokens[1], "fen") != 0))
         {
-            fprintf(stderr, "usage: position fen moves\n");
+            fprintf(stderr, "USAGE: position [ fen <fenstring> | startpos ] moves <move1> ... <movei>\n");
             return;
         }
-        strncpy(board_pieces_str, tokenizer->tokens[1], sizeof(board_pieces_str));
-        strncpy(side_to_move_str, tokenizer->tokens[2], sizeof(side_to_move_str));
-        strncpy(castling_rights_str, tokenizer->tokens[3], sizeof(castling_rights_str));
-        strncpy(ep_square_str, tokenizer->tokens[4], sizeof(ep_square_str));
-        strncpy(halfmove_clock_str, tokenizer->tokens[5], sizeof(halfmove_clock_str));
-        strncpy(fullmove_counter_str, tokenizer->tokens[6], sizeof(fullmove_counter_str));
+        strncpy(board_pieces_str, tokenizer->tokens[2], sizeof(board_pieces_str));
+        strncpy(side_to_move_str, tokenizer->tokens[3], sizeof(side_to_move_str));
+        strncpy(castling_rights_str, tokenizer->tokens[4], sizeof(castling_rights_str));
+        strncpy(ep_square_str, tokenizer->tokens[5], sizeof(ep_square_str));
+        strncpy(halfmove_clock_str, tokenizer->tokens[6], sizeof(halfmove_clock_str));
+        strncpy(fullmove_counter_str, tokenizer->tokens[7], sizeof(fullmove_counter_str));
 
         set_up_position(board,
                         board_pieces_str,
@@ -144,12 +151,12 @@ void parse_position_command(Tokenizer *tokenizer, Board *board)
                         halfmove_clock_str,
                         fullmove_counter_str);
 
-        if (tokenizer->tokens[7] != NULL && (strcmp(tokenizer->tokens[7], "moves") == 0))
+        if (tokenizer->tokens[8] != NULL && (strcmp(tokenizer->tokens[8], "moves") == 0))
         {
 
             MoveList move_list = {0};
 
-            for (int i = 8; (tokenizer->tokens[i] != NULL); i++)
+            for (int i = 9; (tokenizer->tokens[i] != NULL); i++)
             {
 
                 int len_move = strlen(tokenizer->tokens[i]);
