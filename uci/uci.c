@@ -229,6 +229,8 @@ void parse_go_command(Board *board)
 
     generate_moves(board, &move_list);
 
+    SearchResult result = negamax(board, 6);
+
     Move move = move_list.moves[rand() % move_list.count];
 
     printf("bestmove ");

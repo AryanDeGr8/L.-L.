@@ -6,13 +6,9 @@
 
 #include "../board/board.h"
 
-#include "../fen/fen.h"
-
 #include "../sliders/sliders.h"
 
 #include "../nonsliders/nonsliders.h"
-
-typedef unsigned short int Move;
 
 #define MAX_MOVES 256
 
@@ -26,6 +22,8 @@ typedef unsigned short int Move;
 #define BISHOP_PROMOTION_MASK 9U
 #define ROOK_PROMOTION_MASK 10U
 #define QUEEN_PROMOTION_MASK 11U
+
+typedef unsigned short int Move;
 
 typedef struct
 {

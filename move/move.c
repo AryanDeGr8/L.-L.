@@ -1095,6 +1095,10 @@ void generate_moves(Board *board, MoveList *move_list)
 
 void print_move(Move move)
 {
+    if (move == 0U)
+    {
+        printf("0000");
+    }
     char move_str[6] = {'\0'};
 
     char *to_str = convert_square_to_str(get_to(move));

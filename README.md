@@ -9,12 +9,12 @@ This is a hobby project I decided to pick up to learn how chess engines work
 - lily
 - dan
 - nano
+- AdrianStockfish
+- tsoj
+- anematode
 - ciekce
 - sp00ph
-- anematode
 - swedishchef
-- tsoj
-- AdrianStockfish
 - sllytca
   -->
 

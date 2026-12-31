@@ -2,12 +2,11 @@
 
 #define SEARCH_H
 
-#include "../move/move.h"
 #include "../board/board.h"
+#include "../move/move.h"
 #include "../eval/eval.h"
 
 #include <string.h>
-
 
 typedef struct
 {

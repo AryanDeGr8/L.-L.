@@ -10,6 +10,8 @@
 
 #include "../board/board.h"
 
+#include "../move/move.h"
+
 #include "../uci/uci.h"
 
 #include "../board/board.h"

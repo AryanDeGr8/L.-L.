@@ -4,6 +4,7 @@
 
 #include "../board/board.h"
 
+
 int evaluate(Board *board);
 
 #endif

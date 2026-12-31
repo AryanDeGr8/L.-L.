@@ -4,8 +4,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "../fen/fen.h"
+#include "../move/move.h"
 #include "../perft/perft.h"
 #include "../eval/eval.h"
+#include "../search/search.h"
 
 #include <stdlib.h>
 #include <time.h>
