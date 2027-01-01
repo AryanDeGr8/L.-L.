@@ -1098,6 +1098,7 @@ void print_move(Move move)
     if (move == 0U)
     {
         printf("0000");
+        return;
     }
     char move_str[6] = {'\0'};
 

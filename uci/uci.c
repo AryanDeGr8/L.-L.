@@ -224,17 +224,25 @@ void parse_position_command(Tokenizer *tokenizer, Board *board)
 
 void parse_go_command(Board *board)
 {
+    time_t wtime = 0;
+    time_t btime = 0;
+    time_t winc = 0;
+    time_t binc = 0;
+
+    u64 nodes = 0;
+    int depth = 0;
+
     srand(time(NULL));
     MoveList move_list = {0};
 
     generate_moves(board, &move_list);
 
-    // SearchResult result = negamax(board, 6);
+    SearchResult result = negamax(board, 6);
 
-    Move move = move_list.moves[rand() % move_list.count];
+    // Move move = move_list.moves[rand() % move_list.count];
 
     printf("bestmove ");
-    print_move(move);
+    print_move(result.move);
     printf("\n");
 }
 

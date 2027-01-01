@@ -46,4 +46,6 @@ SearchResult negamax(Board *board, int depth)
 
         memcpy(board, &temp, sizeof(Board));
     }
+
+    return best_search_result;
 }
